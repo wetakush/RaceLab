@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>RaceLab — HTTP race console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="RaceLab home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Race<span>Lab</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="local-badge"><span class="pulse-dot"></span>Local workspace</span>
+      <span class="shortcut"><kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd> для запуска</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">REQUEST SYNCHRONIZATION LAB</div>
+        <h1>Один запрос.<br><span>Несколько одновременных ответов.</span></h1>
+        <p>Вставьте raw HTTP из Burp, выберите параллельность и сравните каждый ответ в деталях.</p>
+      </div>
+      <div class="hero-orbit" aria-hidden="true">
+        <div class="orbit-ring"></div>
+        <div class="orbit-core"><span>R</span></div>
+        <i class="orbit-dot dot-a"></i><i class="orbit-dot dot-b"></i><i class="orbit-dot dot-c"></i>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <article class="panel request-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="step-number">01</span>
+            <div><h2>Raw HTTP request</h2><p>Полный запрос из Burp, включая cookies и body</p></div>
+          </div>
+          <button id="clearButton" class="text-button" type="button">Очистить</button>
+        </div>
+        <label class="sr-only" for="rawRequest">Raw HTTP request</label>
+        <div class="editor-wrap">
+          <div class="editor-top"><span class="editor-dots"><i></i><i></i><i></i></span><span>request.txt</span></div>
+          <textarea id="rawRequest" spellcheck="false" placeholder="POST /api/endpoint HTTP/1.1&#10;Host: target.example&#10;Cookie: session=...&#10;Content-Type: application/json&#10;&#10;{&quot;channel&quot;:&quot;DAILY&quot;}"></textarea>
+        </div>
+        <div id="parseInfo" class="parse-info">Вставьте запрос для автоматического определения цели</div>
+
+        <div class="controls-grid">
+          <div class="control-card count-control">
+            <div class="control-label"><span>Параллельность</span><strong><span id="countValue">2</span><small> запросов</small></strong></div>
+            <input id="countInput" type="range" min="2" max="20" value="2" aria-label="Количество запросов">
+            <div class="range-labels"><span>2</span><span>10</span><span>20</span></div>
+          </div>
+          <div class="control-card protocol-control">
+            <label class="control-label" for="schemeInput">Протокол</label>
+            <select id="schemeInput" aria-label="Протокол"><option value="https">HTTPS</option><option value="http">HTTP</option></select>
+            <p>Для Host без полного URL</p>
+          </div>
+          <div class="control-card timeout-control">
+            <label class="control-label" for="timeoutInput">Таймаут</label>
+            <div class="timeout-field"><input id="timeoutInput" type="number" min="1" max="60" value="20"><span>сек</span></div>
+            <p>На каждое соединение</p>
+          </div>
+        </div>
+        <button id="runButton" class="run-button" type="button">
+          <span class="run-icon" aria-hidden="true">▶</span>
+          <span id="runLabel">Запустить race</span>
+          <span class="run-shine"></span>
+        </button>
+        <div class="safety-note"><span>●</span> Запросы выполняются локальным backend с отдельным соединением для каждого потока.</div>
+      </article>
+
+      <article class="panel results-panel">
+        <div class="panel-head results-head">
+          <div class="panel-title">
+            <span class="step-number">02</span>
+            <div><h2>Результаты</h2><p id="resultSubtitle">Статусы, задержки и содержимое ответов</p></div>
+          </div>
+          <span id="liveBadge" class="live-badge">Готов</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-visual" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <h3>Здесь появится картина гонки</h3>
+          <p>Каждый ответ можно раскрыть, чтобы увидеть headers и body.</p>
+        </div>
+
+        <div id="summary" class="summary hidden"></div>
+        <div id="timeline" class="timeline hidden"></div>
+        <div id="results" class="results-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
